@@ -13,7 +13,7 @@ mkdir -p ~/.config
 link_file() {
   local src="$1" dest="$2"
   local label="${dest/#${HOME}/~}"
-  if [[ -L "${dest}" ]] && [[ "$(readlink "${dest}")" = "${src}" ]]; then
+  if [[ -L "${dest}" ]] && [[ "$(readlink "${dest}")" == "${src}" ]]; then
     echo "✓ ${label} already linked"
     return
   fi
@@ -37,7 +37,7 @@ link_file() {
 # directory is never clobbered.
 DOTFILES_LINK="${HOME}/dotfiles"
 if [[ "${DOTFILES_DIR}" != "${DOTFILES_LINK}" ]]; then
-  if [[ -L "${DOTFILES_LINK}" ]] && [[ "$(readlink "${DOTFILES_LINK}")" = "${DOTFILES_DIR}" ]]; then
+  if [[ -L "${DOTFILES_LINK}" ]] && [[ "$(readlink "${DOTFILES_LINK}")" == "${DOTFILES_DIR}" ]]; then
     echo "✓ ~/dotfiles already linked"
   elif [[ -e "${DOTFILES_LINK}" ]]; then
     echo "✗ ~/dotfiles exists and is not this repo; configs expect the repo at ~/dotfiles" >&2

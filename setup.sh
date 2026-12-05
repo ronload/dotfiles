@@ -81,7 +81,7 @@ while IFS= read -r line; do
     kill "${SPINNER_PID}" 2>/dev/null || true
     wait "${SPINNER_PID}" 2>/dev/null || true
     SPINNER_PID=""
-    if [[ "${PREV_TYPE}" = "fetch" ]]; then
+    if [[ "${PREV_TYPE}" == "fetch" ]]; then
       printf "\r\033[K"
     else
       printf "\r\033[K  ✓ %s\n" "${PREV_NAME}"
