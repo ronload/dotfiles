@@ -98,7 +98,7 @@ assert_link "${HOME}/dotfiles" "${DEST}"
 
 echo ""
 echo "Checking .config symlinks..."
-for config in nvim tmux gh ghostty fastfetch karabiner yazi; do
+for config in nvim tmux gh ghostty fastfetch karabiner yazi rex; do
   assert_link "${HOME}/.config/${config}" "${DEST}/${config}"
 done
 
