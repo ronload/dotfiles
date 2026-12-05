@@ -21,7 +21,7 @@ git_projects="$(
 while IFS=$'\t' read -r project_id canonical current_command; do
   [[ -n "${project_id}" ]] || continue
   label="${canonical/#${HOME}/~}"
-  if [[ "${current_command}" = "${start_command}" ]]; then
+  if [[ "${current_command}" == "${start_command}" ]]; then
     echo "✓ ${label} already uses worktree-start.sh"
   elif [[ -n "${current_command}" ]]; then
     echo "- ${label} keeps its own start command"

@@ -151,7 +151,7 @@ assert_link "${HOME}/.config/herdr/config.toml" "${DEST}/herdr/config.toml"
 echo ""
 echo "Running install.sh (second pass, idempotency)..."
 if second="$(env HOME="${SANDBOX_HOME}" PATH=/usr/bin:/bin bash "${DEST}/install.sh" 2>&1)"; then
-  if printf '%s\n' "${second}" | grep -qF "Linked "; then
+  if grep -qF "Linked " <<<"${second}"; then
     fail "second run re-created links (not idempotent):"
     printf '%s\n' "${second}" | grep -F "Linked " | sed 's/^/      /'
   else
@@ -173,7 +173,7 @@ mkdir -p "${HOME2}/.local/share/fzf-git.sh"
 mkdir -p "${DEST}/tmux/plugins/tpm"
 if env HOME="${HOME2}" PATH=/usr/bin:/bin bash "${DEST}/install.sh" >/dev/null 2>&1; then
   if [[ -L "${HOME2}/.config/karabiner" ]] &&
-    [[ "$(readlink "${HOME2}/.config/karabiner")" = "${DEST}/karabiner" ]]; then
+    [[ "$(readlink "${HOME2}/.config/karabiner")" == "${DEST}/karabiner" ]]; then
     pass "pre-existing .config/karabiner replaced with symlink"
   else
     fail ".config/karabiner was not replaced with the repo symlink"
