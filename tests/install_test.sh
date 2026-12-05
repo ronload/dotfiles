@@ -151,7 +151,7 @@ assert_link "${HOME}/.config/herdr/config.toml" "${DEST}/herdr/config.toml"
 echo ""
 echo "Running install.sh (second pass, idempotency)..."
 if second="$(env HOME="${SANDBOX_HOME}" PATH=/usr/bin:/bin bash "${DEST}/install.sh" 2>&1)"; then
-  if printf '%s\n' "${second}" | grep -qF "Linked "; then
+  if grep -qF "Linked " <<<"${second}"; then
     fail "second run re-created links (not idempotent):"
     printf '%s\n' "${second}" | grep -F "Linked " | sed 's/^/      /'
   else
