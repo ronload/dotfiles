@@ -2,7 +2,7 @@
 std = "luajit"
 
 globals = {
-  "vim",
+    "vim",
 }
 
 max_line_length = 120
