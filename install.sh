@@ -57,6 +57,7 @@ configs=(
   "fastfetch"
   "karabiner"
   "yazi"
+  "rex"
 )
 
 for config in "${configs[@]}"; do
