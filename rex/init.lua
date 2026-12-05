@@ -20,43 +20,43 @@ local HOME = os.getenv("HOME")
 -- bypassing the key encoder (so the kitty keyboard protocol never rewrites
 -- them).
 rex.action({
-	name = "type_text",
-	title = "Type Text",
-	description = "Types raw bytes into the focused terminal.",
-	category = "Pane",
-	args = { data = "string" },
-	run = function(ctx, args)
-		local _, err = rex.block.call(TERMINAL, "write", {
-			block_id = ctx.block_id,
-			data = args.data,
-		})
-		if err then
-			error(err)
-		end
-	end,
+    name = "type_text",
+    title = "Type Text",
+    description = "Types raw bytes into the focused terminal.",
+    category = "Pane",
+    args = { data = "string" },
+    run = function(ctx, args)
+        local _, err = rex.block.call(TERMINAL, "write", {
+            block_id = ctx.block_id,
+            data = args.data,
+        })
+        if err then
+            error(err)
+        end
+    end,
 })
 
 -- Ghostty's `working-directory = ~/code`: new sessions start in ~/code.
 rex.action({
-	name = "new_code_session",
-	title = "New Session in ~/code",
-	category = "Session",
-	run = function()
-		local created, err = rex.call("session.create", {
-			initial_windows = {
-				{
-					layout = rex.layout.block({
-						flavor = "com.superlogical.terminal.shell",
-						options = { cwd = HOME .. "/code" },
-					}),
-				},
-			},
-		})
-		if not created then
-			error(err)
-		end
-		rex.client.queue("session.select", { session_id = created.session_id })
-	end,
+    name = "new_code_session",
+    title = "New Session in ~/code",
+    category = "Session",
+    run = function()
+        local created, err = rex.call("session.create", {
+            initial_windows = {
+                {
+                    layout = rex.layout.block({
+                        flavor = "com.superlogical.terminal.shell",
+                        options = { cwd = HOME .. "/code" },
+                    }),
+                },
+            },
+        })
+        if not created then
+            error(err)
+        end
+        rex.client.queue("session.select", { session_id = created.session_id })
+    end,
 })
 
 -- ---------------------------------------------------------------------------
@@ -96,7 +96,7 @@ rex.bind("ctrl+shift+k", "pane.focus", { direction = "up" })
 rex.bind("ctrl+shift+l", "pane.focus", { direction = "right" })
 
 for i = 1, 9 do
-	rex.bind("ctrl+" .. i, "client.tab.goto", { index = i })
+    rex.bind("ctrl+" .. i, "client.tab.goto", { index = i })
 end
 
 -- New session (Ghostty's cmd+n new window started in ~/code).
@@ -107,7 +107,7 @@ rex.bind("cmd+n", "new_code_session")
 -- ---------------------------------------------------------------------------
 
 local function prefix(key, action, args)
-	rex.bind("ctrl+s>" .. key, action, args)
+    rex.bind("ctrl+s>" .. key, action, args)
 end
 
 -- Press ctrl+s twice to send one to the terminal.
@@ -133,7 +133,7 @@ prefix("p", "client.tab.previous")
 prefix("shift+t", "client.tab.rename")
 prefix("shift+x", "client.tab.close")
 for i = 1, 9 do
-	prefix(tostring(i), "client.tab.goto", { index = i })
+    prefix(tostring(i), "client.tab.goto", { index = i })
 end
 
 -- Sessions (herdr workspaces)
@@ -156,21 +156,21 @@ prefix("shift+r", "client.config.reload")
 rex.mode("resize", { exclusive = true })
 
 local resize_keys = {
-	h = "left",
-	j = "down",
-	k = "up",
-	l = "right",
-	left = "left",
-	down = "down",
-	up = "up",
-	right = "right",
+    h = "left",
+    j = "down",
+    k = "up",
+    l = "right",
+    left = "left",
+    down = "down",
+    up = "up",
+    right = "right",
 }
 for key, direction in pairs(resize_keys) do
-	rex.bind("resize/" .. key, "pane.resize", { direction = direction })
-	rex.bind("resize/shift+" .. key, "pane.resize", {
-		direction = direction,
-		amount = 15,
-	})
+    rex.bind("resize/" .. key, "pane.resize", { direction = direction })
+    rex.bind("resize/shift+" .. key, "pane.resize", {
+        direction = direction,
+        amount = 15,
+    })
 end
 rex.bind("resize/=", "pane.balance")
 rex.bind("resize/enter", "client.mode.exit")
