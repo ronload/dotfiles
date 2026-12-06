@@ -159,9 +159,9 @@ fi
 
 # --- Dotfiles ---
 step "Dotfiles"
-spinner_start "Linking configs and syncing plugins..."
+spinner_start "Linking configs and restoring plugins..."
 "${DOTFILES_DIR}/install.sh" >/dev/null
-spinner_stop "Configs linked and plugins synced"
+spinner_stop "Configs linked and plugins restored"
 
 echo ""
 echo "  Setup complete!"
