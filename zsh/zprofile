@@ -1,2 +1,16 @@
 # --- homebrew ---
 eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# --- path ---
+# Set here, after /etc/zprofile (path_helper) and brew shellenv, so these stay
+# in front of the Homebrew and system directories. The first entry wins.
+path=(
+  "$HOME/.local/bin"
+  "$HOME/.cargo/bin"
+  "$HOME/go/bin"
+  "$PNPM_HOME/bin"
+  "$HOME/.opencode/bin"
+  "$HOME/.resend/bin"
+  /opt/homebrew/opt/postgresql@18/bin
+  $path
+)

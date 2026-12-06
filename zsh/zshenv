@@ -1,32 +1,21 @@
+# Read by every zsh: login or not, interactive or not. Keep it to plain
+# environment variables. PATH is set in zprofile: on macOS /etc/zprofile runs
+# path_helper after this file and moves anything added here behind the system
+# paths.
+
+# Drop duplicate PATH entries. The flag is per shell and is not inherited, so it
+# is set here, where every shell reads it.
+typeset -U path PATH
+
 # --- editor ---
 export EDITOR="nvim"
 export VISUAL="nvim"
 
-# --- cargo ---
-[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
-
-# --- go ---
-export PATH="$HOME/go/bin:$PATH"
-
-# --- local bin ---
-export PATH="$HOME/.local/bin:$PATH"
-
-# --- postgresql ---
-export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
-
 # --- pnpm ---
 export PNPM_HOME="$HOME/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac
 
 # --- opencode ---
-export PATH="$HOME/.opencode/bin:$PATH"
 export OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS=true
-
-# --- resend ---
-export PATH="$HOME/.resend/bin:$PATH"
 
 # --- tuxedo ---
 export TODO_DIR="$HOME/Documents/todo"
