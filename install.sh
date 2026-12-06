@@ -180,12 +180,12 @@ if command -v tmux &>/dev/null; then
   "${TPM_DIR}/bin/install_plugins" >/dev/null && echo "✓ tmux plugins installed"
 fi
 
-# Sync Neovim plugins (Neovim's own colorscheme only; terminal/app themes are
+# Restore Neovim plugins (Neovim's own colorscheme only; terminal/app themes are
 # vendored under themes/ via themes/sync.sh and no longer depend on this step)
 if command -v nvim &>/dev/null; then
-  echo "Syncing Neovim plugins..."
-  nvim --headless "+Lazy! sync" +qa
-  echo "✓ Neovim plugins synced"
+  echo "Restoring Neovim plugins..."
+  nvim --headless "+Lazy! clean" "+Lazy! restore" +qa
+  echo "✓ Neovim plugins restored"
 fi
 
 # bat theme: bat needs the tmTheme copied into its themes dir + a cache rebuild
