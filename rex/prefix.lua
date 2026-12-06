@@ -6,3 +6,4 @@ end
 
 prefix("w", "session.rename")
 prefix("t", "client.tab.rename")
+prefix("b", "client.tab_style.toggle")
