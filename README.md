@@ -47,18 +47,19 @@ Linting and formatting are driven by [`just`](https://github.com/casey/just). Th
 just              # list all recipes
 just ci           # run every linter and formatter check
 just lint         # run all linters (lua, shell, zsh)
-just format       # run all formatter checks (lua, shell)
+just format       # run all formatter checks (lua, shell, prettier)
 just lint-lua     # luacheck on tracked Lua files
 just lint-shell   # shellcheck on tracked shell scripts
 just lint-zsh     # zsh -n syntax check on zsh/*
 just format-lua   # stylua --check
 just format-shell # shfmt -i 2 -ci -d
+just format-prettier # prettier --check on Markdown, JSON and YAML
 just test         # run all tests
 just test-install # verify install.sh reproduces every declared symlink
 just opencode-worktree-start # point OpenCode git projects at the worktree start script
 ```
 
-All linter recipes operate on `git ls-files`, so untracked files are skipped. Zsh files are validated by `zsh -n` rather than shellcheck, which does not support zsh.
+All linter recipes operate on `git ls-files`, so untracked files are skipped. Zsh files are validated by `zsh -n` rather than shellcheck, which does not support zsh. Prettier runs with its defaults; files written by tools or copied from upstream are listed in `.prettierignore`.
 
 ## Reproduction Tests
 

@@ -3,7 +3,7 @@ default:
   @just --list
 
 # Run all linters and formatters
-ci: lint-lua lint-shell lint-zsh format-lua format-shell
+ci: lint-lua lint-shell lint-zsh format-lua format-shell format-prettier
 
 # Run all tests
 test: test-install
@@ -16,7 +16,7 @@ test-install:
 lint: lint-lua lint-shell lint-zsh
 
 # Run all formatters in check mode
-format: format-lua format-shell
+format: format-lua format-shell format-prettier
 
 # Lint Lua files with luacheck
 lint-lua:
@@ -63,6 +63,14 @@ format-shell:
   files=$(git ls-files '*.sh')
   [ -z "$files" ] && exit 0
   shfmt -i 2 -ci -d $files
+
+# Check Markdown, JSON and YAML formatting with prettier
+format-prettier:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  files=$(git ls-files '*.md' '*.json' '*.jsonc' '*.yml' '*.yaml')
+  [ -z "$files" ] && exit 0
+  prettier --check $files
 
 # Point every OpenCode git project at opencode/worktree-start.sh
 opencode-worktree-start:
