@@ -1,0 +1,7 @@
+root = true
+
+# Shell style, read by shfmt (`just format-shell`) and by editors.
+[*.sh]
+indent_style = space
+indent_size = 2
+case_indent = true

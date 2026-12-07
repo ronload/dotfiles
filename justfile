@@ -62,7 +62,9 @@ format-shell:
   set -euo pipefail
   files=$(git ls-files '*.sh')
   [ -z "$files" ] && exit 0
-  shfmt -i 2 -ci -d $files
+  # The style lives in .editorconfig, which shfmt ignores as soon as it is
+  # given any style flag.
+  shfmt -d $files
 
 # Check Markdown, JSON and YAML formatting with prettier
 format-prettier:
