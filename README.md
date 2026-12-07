@@ -52,7 +52,7 @@ just lint-lua     # luacheck on tracked Lua files
 just lint-shell   # shellcheck on tracked shell scripts
 just lint-zsh     # zsh -n syntax check on zsh/*
 just format-lua   # stylua --check
-just format-shell # shfmt -d, styled by .editorconfig
+just format-shell # shfmt -d on shell scripts and zsh/*, styled by .editorconfig
 just format-prettier # prettier --check on Markdown, JSON and YAML
 just test         # run all tests
 just test-install # verify install.sh reproduces every declared symlink

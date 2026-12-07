@@ -5,3 +5,13 @@ root = true
 indent_style = space
 indent_size = 2
 case_indent = true
+
+# Same style for the zsh config. The dialect is spelled out because shfmt
+# cannot tell that extensionless files such as zsh/zshrc are zsh. Kept as its
+# own section: a pattern with a slash is anchored here, so merging it into the
+# one above would stop *.sh from matching scripts in subdirectories.
+[zsh/*]
+indent_style = space
+indent_size = 2
+case_indent = true
+language_dialect = zsh

@@ -56,11 +56,12 @@ format-lua:
   [ -z "$files" ] && exit 0
   stylua --check $files
 
-# Check shell formatting with shfmt
+# Check shell and zsh formatting with shfmt
 format-shell:
   #!/usr/bin/env bash
   set -euo pipefail
-  files=$(git ls-files '*.sh')
+  # zsh/completions holds generated scripts that keep their upstream layout.
+  files=$(git ls-files '*.sh' 'zsh/*' ':!zsh/completions')
   [ -z "$files" ] && exit 0
   # The style lives in .editorconfig, which shfmt ignores as soon as it is
   # given any style flag.
