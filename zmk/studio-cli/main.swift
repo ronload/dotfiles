@@ -125,7 +125,9 @@ struct ProtoMessage {
                 parsed.append(ProtoField(number: number, value: .fixed))
             case 2:
                 let length = try readVarint(data, &index)
-                guard length <= UInt64(data.count - index) else { throw ProtoError.malformed("length") }
+                guard length <= UInt64(data.count - index) else {
+                    throw ProtoError.malformed("length")
+                }
                 let end = index + Int(length)
                 parsed.append(ProtoField(number: number, value: .bytes(Array(data[index..<end]))))
                 index = end
@@ -319,7 +321,8 @@ let keyboardUsageNames: [UInt32: String] = {
     return names
 }()
 
-let keyboardUsageIDs = Dictionary(uniqueKeysWithValues: keyboardUsageNames.map { ($0.value, $0.key) })
+let keyboardUsageIDs = Dictionary(
+    uniqueKeysWithValues: keyboardUsageNames.map { ($0.value, $0.key) })
 
 func usageName(_ value: UInt32) -> String {
     let page = (value >> 16) & 0xFF
@@ -375,7 +378,9 @@ struct PlannedChange {
 func keyPressUsage(_ text: String) -> UInt32 {
     let words = text.split(separator: " ")
     guard words.count == 2, words[0] == "&kp", let id = keyboardUsageIDs[String(words[1])] else {
-        die("unsupported binding \"\(text)\"; expected &kp with a keyboard key, such as \"&kp GRAVE\"")
+        die(
+            "unsupported binding \"\(text)\"; expected &kp with a keyboard key, such as \"&kp GRAVE\""
+        )
     }
     return 0x0007_0000 | id
 }
@@ -383,7 +388,8 @@ func keyPressUsage(_ text: String) -> UInt32 {
 func loadKeymapFile(_ path: String) -> (KeymapFile, [PlannedChange]) {
     let file: KeymapFile
     do {
-        file = try JSONDecoder().decode(KeymapFile.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+        file = try JSONDecoder().decode(
+            KeymapFile.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
     } catch {
         die("cannot read \(path): \(error)")
     }
@@ -393,7 +399,8 @@ func loadKeymapFile(_ path: String) -> (KeymapFile, [PlannedChange]) {
             position: change.position,
             from: keyPressUsage(change.from),
             to: keyPressUsage(change.to),
-            place: "layer \(change.layer) position \(change.position)" + (change.note.map { " (\($0))" } ?? "")
+            place: "layer \(change.layer) position \(change.position)"
+                + (change.note.map { " (\($0))" } ?? "")
         )
     }
     return (file, changes)
@@ -488,7 +495,9 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         while queue.sync(execute: { managerState }) != .poweredOn {
             let authorization = CBManager.authorization
             if authorization == .denied || authorization == .restricted {
-                die("Bluetooth access is \(describe(authorization)); allow ZMK Studio CLI in System Settings > Privacy & Security > Bluetooth")
+                die(
+                    "Bluetooth access is \(describe(authorization)); allow ZMK Studio CLI in System Settings > Privacy & Security > Bluetooth"
+                )
             }
             let state = queue.sync { managerState }
             if state == .poweredOff || state == .unsupported {
@@ -516,7 +525,9 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         }
         if candidate == nil {
             print("\(namePrefix) is not connected to this Mac; scanning for 15s")
-            queue.sync { central.scanForPeripherals(withServices: [studioServiceUUID], options: nil) }
+            queue.sync {
+                central.scanForPeripherals(withServices: [studioServiceUUID], options: nil)
+            }
             let scanDeadline = Date().addingTimeInterval(15)
             while candidate == nil, Date() < scanDeadline {
                 candidate = queue.sync { scanned.first { ($0.name ?? "").hasPrefix(namePrefix) } }
@@ -537,13 +548,21 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
 
         queue.sync { target.discoverServices([studioServiceUUID]) }
         waitUntil("service discovery", timeout: 20) { servicesDiscovered }
-        guard let service = queue.sync(execute: { target.services?.first(where: { $0.uuid == studioServiceUUID }) }) else {
+        guard
+            let service = queue.sync(execute: {
+                target.services?.first(where: { $0.uuid == studioServiceUUID })
+            })
+        else {
             die("ZMK Studio is not enabled in the keyboard firmware")
         }
 
         queue.sync { target.discoverCharacteristics([studioRPCUUID], for: service) }
         waitUntil("characteristic discovery", timeout: 20) { characteristicsDiscovered }
-        guard let characteristic = queue.sync(execute: { service.characteristics?.first(where: { $0.uuid == studioRPCUUID }) }) else {
+        guard
+            let characteristic = queue.sync(execute: {
+                service.characteristics?.first(where: { $0.uuid == studioRPCUUID })
+            })
+        else {
             die("ZMK Studio RPC characteristic not found")
         }
 
@@ -555,7 +574,9 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         print("connected to \(target.name ?? namePrefix)")
     }
 
-    func call(_ subsystem: Subsystem, timeout: TimeInterval = 20, _ build: (inout ProtoWriter) -> Void) -> ProtoMessage {
+    func call(
+        _ subsystem: Subsystem, timeout: TimeInterval = 20, _ build: (inout ProtoWriter) -> Void
+    ) -> ProtoMessage {
         let requestID: UInt32 = queue.sync {
             lastRequestID += 1
             return lastRequestID
@@ -567,7 +588,8 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         let (target, characteristic) = queue.sync { (keyboard!, rpcCharacteristic!) }
         // The firmware handles each write on its own (no long writes), so split
         // frames at the negotiated write size.
-        let chunkSize = max(20, queue.sync { target.maximumWriteValueLength(for: .withoutResponse) })
+        let chunkSize = max(
+            20, queue.sync { target.maximumWriteValueLength(for: .withoutResponse) })
         var offset = 0
         while offset < framed.count {
             let end = min(offset + chunkSize, framed.count)
@@ -576,10 +598,14 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
                 writeAcknowledged = false
                 target.writeValue(chunk, for: characteristic, type: .withResponse)
             }
-            waitUntil("write acknowledgement for request \(requestID)", timeout: 10) { writeAcknowledged }
+            waitUntil("write acknowledgement for request \(requestID)", timeout: 10) {
+                writeAcknowledged
+            }
             offset = end
         }
-        waitUntil("response to request \(requestID)", timeout: timeout) { responses[requestID] != nil }
+        waitUntil("response to request \(requestID)", timeout: timeout) {
+            responses[requestID] != nil
+        }
         let response = queue.sync { responses.removeValue(forKey: requestID)! }
         if let meta = response.message(2), meta.has(2) {
             die("request \(requestID) rejected: \(metaError(meta.uint32(2)))")
@@ -605,7 +631,10 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         managerState = central.state
     }
 
-    func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String: Any], rssi RSSI: NSNumber) {
+    func centralManager(
+        _ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
+        advertisementData: [String: Any], rssi RSSI: NSNumber
+    ) {
         guard !scanned.contains(where: { $0.identifier == peripheral.identifier }) else { return }
         scanned.append(peripheral)
     }
@@ -614,11 +643,15 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         connected = true
     }
 
-    func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
+    func centralManager(
+        _ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?
+    ) {
         failure = "connect failed: \(error?.localizedDescription ?? "unknown error")"
     }
 
-    func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+    func centralManager(
+        _ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?
+    ) {
         connected = false
         if !closing {
             failure = "disconnected: \(error?.localizedDescription ?? "no error")"
@@ -633,7 +666,9 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         }
     }
 
-    func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
+    func peripheral(
+        _ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?
+    ) {
         if let error {
             failure = "characteristic discovery failed: \(error.localizedDescription)"
         } else {
@@ -641,7 +676,10 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         }
     }
 
-    func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
+    func peripheral(
+        _ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic,
+        error: Error?
+    ) {
         if let error {
             if !closing {
                 failure = "enabling indications failed: \(error.localizedDescription)"
@@ -651,7 +689,9 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         }
     }
 
-    func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
+    func peripheral(
+        _ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?
+    ) {
         if let error {
             failure = "write failed: \(error.localizedDescription)"
         } else {
@@ -659,7 +699,10 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
         }
     }
 
-    func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
+    func peripheral(
+        _ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic,
+        error: Error?
+    ) {
         if let error {
             failure = "indication failed: \(error.localizedDescription)"
             return
@@ -690,16 +733,20 @@ func fetchBehaviorNames(_ client: StudioClient) -> [Int32: String] {
     let list = client.call(.behaviors, { $0.flag(1) }).message(4)?.message(1)
     var names: [Int32: String] = [:]
     for id in list?.repeatedVarints(1) ?? [] {
-        let details = client.call(.behaviors, { request in
-            request.message(2) { $0.uint(1, id) }
-        }).message(4)?.message(2)
+        let details = client.call(
+            .behaviors,
+            { request in
+                request.message(2) { $0.uint(1, id) }
+            }
+        ).message(4)?.message(2)
         names[Int32(truncatingIfNeeded: id)] = details?.string(2) ?? "?"
     }
     return names
 }
 
 func fetchKeymap(_ client: StudioClient) -> [Layer] {
-    guard let keymap = client.call(.keymap, timeout: 40, { $0.flag(1) }).message(5)?.message(1) else {
+    guard let keymap = client.call(.keymap, timeout: 40, { $0.flag(1) }).message(5)?.message(1)
+    else {
         die("keyboard did not return a keymap")
     }
     return keymap.messages(1).map { layer in
@@ -714,14 +761,16 @@ func fetchKeymap(_ client: StudioClient) -> [Layer] {
 }
 
 func fetchPhysicalLayouts(_ client: StudioClient) -> (layouts: [PhysicalLayout], active: Int) {
-    guard let response = client.call(.keymap, timeout: 40, { $0.flag(6) }).message(5)?.message(6) else {
+    guard let response = client.call(.keymap, timeout: 40, { $0.flag(6) }).message(5)?.message(6)
+    else {
         die("keyboard did not return its physical layouts")
     }
     let layouts = response.messages(2).map { layout in
         PhysicalLayout(
             name: layout.string(1),
             keys: layout.messages(2).enumerated().map { item in
-                KeyGeometry(position: item.offset, x: item.element.sint32(3), y: item.element.sint32(4))
+                KeyGeometry(
+                    position: item.offset, x: item.element.sint32(3), y: item.element.sint32(4))
             }
         )
     }
@@ -738,7 +787,7 @@ func hasUnsavedChanges(_ client: StudioClient) -> Bool {
 
 func binding(in layers: [Layer], layer: UInt32, position: Int) -> Binding? {
     guard let bindings = layers.first(where: { $0.id == layer })?.bindings,
-          bindings.indices.contains(position)
+        bindings.indices.contains(position)
     else {
         return nil
     }
@@ -746,26 +795,35 @@ func binding(in layers: [Layer], layer: UInt32, position: Int) -> Binding? {
 }
 
 // Returns the SetLayerBindingResponse code; 0 means success.
-func setBinding(_ client: StudioClient, layer: UInt32, position: Int, to binding: Binding) -> UInt32? {
-    let response = client.call(.keymap, { request in
-        request.message(2) { setRequest in
-            setRequest.uint(1, UInt64(layer))
-            setRequest.int32(2, Int32(position))
-            setRequest.message(3) { value in
-                value.sint32(1, binding.behavior)
-                value.uint(2, UInt64(binding.param1))
-                value.uint(3, UInt64(binding.param2))
+func setBinding(_ client: StudioClient, layer: UInt32, position: Int, to binding: Binding)
+    -> UInt32?
+{
+    let response = client.call(
+        .keymap,
+        { request in
+            request.message(2) { setRequest in
+                setRequest.uint(1, UInt64(layer))
+                setRequest.int32(2, Int32(position))
+                setRequest.message(3) { value in
+                    value.sint32(1, binding.behavior)
+                    value.uint(2, UInt64(binding.param1))
+                    value.uint(3, UInt64(binding.param2))
+                }
             }
-        }
-    })
+        })
     return response.message(5)?.uint32(2)
 }
 
 func runDump(_ client: StudioClient, _ names: [Int32: String]) {
-    print("behaviors: " + names.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ", "))
+    print(
+        "behaviors: "
+            + names.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(
+                separator: ", "))
     let (layouts, active) = fetchPhysicalLayouts(client)
     for (index, layout) in layouts.enumerated() {
-        print("physical layout \(index): \(layout.name), \(layout.keys.count) keys\(index == active ? " (active)" : "")")
+        print(
+            "physical layout \(index): \(layout.name), \(layout.keys.count) keys\(index == active ? " (active)" : "")"
+        )
     }
     let rows = Dictionary(grouping: layouts[active].keys, by: { $0.y })
         .sorted { $0.key < $1.key }
@@ -774,7 +832,9 @@ func runDump(_ client: StudioClient, _ names: [Int32: String]) {
         print("layer \(layer.id)\(layer.name.isEmpty ? "" : " \"\(layer.name)\""):")
         for row in rows {
             let cells = row.map { key -> String in
-                let text = layer.bindings.indices.contains(key.position) ? label(layer.bindings[key.position], names) : "?"
+                let text =
+                    layer.bindings.indices.contains(key.position)
+                    ? label(layer.bindings[key.position], names) : "?"
                 return "\(key.position) \(text)"
             }
             print("  " + cells.joined(separator: " | "))
@@ -783,7 +843,10 @@ func runDump(_ client: StudioClient, _ names: [Int32: String]) {
     print("unsaved changes: \(hasUnsavedChanges(client))")
 }
 
-func runSync(_ client: StudioClient, _ file: KeymapFile, _ changes: [PlannedChange], _ names: [Int32: String], apply: Bool) {
+func runSync(
+    _ client: StudioClient, _ file: KeymapFile, _ changes: [PlannedChange],
+    _ names: [Int32: String], apply: Bool
+) {
     guard let keyPress = names.first(where: { $0.value == "Key Press" })?.key else {
         die("the firmware has no Key Press behavior")
     }
@@ -793,23 +856,30 @@ func runSync(_ client: StudioClient, _ file: KeymapFile, _ changes: [PlannedChan
 
     let (layouts, active) = fetchPhysicalLayouts(client)
     guard layouts[active].name == file.layout else {
-        die("the active physical layout is \(layouts[active].name), not \(file.layout); nothing changed")
+        die(
+            "the active physical layout is \(layouts[active].name), not \(file.layout); nothing changed"
+        )
     }
 
     let layers = fetchKeymap(client)
     var pending: [PlannedChange] = []
     var conflicts = 0
     for change in changes {
-        guard let current = binding(in: layers, layer: change.layer, position: change.position) else {
+        guard let current = binding(in: layers, layer: change.layer, position: change.position)
+        else {
             die("layer \(change.layer) has no position \(change.position); nothing changed")
         }
         if current == kp(change.to) {
             print("ok        \(change.place): \(label(current, names))")
         } else if current == kp(change.from) {
-            print("pending   \(change.place): \(label(current, names)) -> \(label(kp(change.to), names))")
+            print(
+                "pending   \(change.place): \(label(current, names)) -> \(label(kp(change.to), names))"
+            )
             pending.append(change)
         } else {
-            print("conflict  \(change.place): \(label(current, names)), expected \(label(kp(change.from), names)) or \(label(kp(change.to), names))")
+            print(
+                "conflict  \(change.place): \(label(current, names)), expected \(label(kp(change.from), names)) or \(label(kp(change.to), names))"
+            )
             conflicts += 1
         }
     }
@@ -826,7 +896,10 @@ func runSync(_ client: StudioClient, _ file: KeymapFile, _ changes: [PlannedChan
     }
 
     for change in pending {
-        guard setBinding(client, layer: change.layer, position: change.position, to: kp(change.to)) == 0 else {
+        guard
+            setBinding(client, layer: change.layer, position: change.position, to: kp(change.to))
+                == 0
+        else {
             _ = client.call(.keymap, { $0.flag(5) })
             die("setting \(change.place) failed; discarded unsaved changes")
         }
@@ -841,7 +914,8 @@ func runSync(_ client: StudioClient, _ file: KeymapFile, _ changes: [PlannedChan
         print("saved to keyboard flash")
     }
     let after = fetchKeymap(client)
-    for change in changes where binding(in: after, layer: change.layer, position: change.position) != kp(change.to) {
+    for change in changes
+    where binding(in: after, layer: change.layer, position: change.position) != kp(change.to) {
         die("\(change.place) did not read back as \(label(kp(change.to), names))")
     }
     guard !hasUnsavedChanges(client) else {
