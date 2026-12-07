@@ -1,2 +1,7 @@
+# Written by tools, not by hand
 nvim/lazy-lock.json
-themes/tokyonight-moon/eza/tokyonight_moon.yml
+gh/*.yml
+
+# Copied from upstream; kept byte-identical so updates diff cleanly
+themes/
+opencode/skills/catch-up/

@@ -108,14 +108,17 @@ Use this structure:
 Base: origin/main, fetched (or: fetch failed, compared against local main)
 
 ### Removed
+
 - feat/x (was 414d799), worktree ../wt-x: squash-merged into main
 - feat/y (was df7b0a6): merged into main
 - pruned worktree entry ../wt-z (directory already gone)
 
 ### Needs your call
+
 1. feat/stale, worktree ../wt-stale (clean): unmerged, last commit 2026-08-15 (73 days ago). Suggest delete.
 2. feat/old, worktree ../wt-old has 3 uncommitted files: merged, but the edits would be lost. Suggest inspect first.
 
 ### Kept
+
 - main (base), feat/active (last commit 2 days ago, unmerged), feat/conflict (unmerged, conflicts with main)
 ```
