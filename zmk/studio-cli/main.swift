@@ -633,7 +633,7 @@ final class StudioClient: NSObject, CBCentralManagerDelegate, CBPeripheralDelega
 
     func centralManager(
         _ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
-        advertisementData: [String: Any], rssi RSSI: NSNumber
+        advertisementData: [String: Any], rssi: NSNumber
     ) {
         guard !scanned.contains(where: { $0.identifier == peripheral.identifier }) else { return }
         scanned.append(peripheral)
