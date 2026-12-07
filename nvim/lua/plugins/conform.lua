@@ -14,7 +14,8 @@ return {
         },
         opts = {
             formatters_by_ft = {
-                go = { "goimports", "gofmt" },
+                -- gofumpt matches the gopls setting in lsp.lua; its output is also valid gofmt
+                go = { "goimports", "gofumpt" },
                 javascript = { "prettier" },
                 javascriptreact = { "prettier" },
                 typescript = { "prettier" },
@@ -30,6 +31,16 @@ return {
                 markdown = { "prettier" },
                 html = { "prettier" },
                 css = { "prettier" },
+            },
+            formatters = {
+                -- gofumpt takes the Go version and module path from the go.mod of its working
+                -- directory. Reading stdin it has no file path to search from, so without this it
+                -- skips version-dependent rules whenever nvim was started outside the module.
+                gofumpt = {
+                    cwd = function(_, ctx)
+                        return vim.fs.root(ctx.dirname, "go.mod")
+                    end,
+                },
             },
             format_on_save = {
                 timeout_ms = 500,
