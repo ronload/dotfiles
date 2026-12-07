@@ -59,7 +59,7 @@ just test-install # verify install.sh reproduces every declared symlink
 just opencode-worktree-start # point OpenCode git projects at the worktree start script
 ```
 
-All linter recipes operate on `git ls-files`, so untracked files are skipped. Zsh files are validated by `zsh -n` rather than shellcheck, which does not support zsh. Prettier runs with its defaults; files written by tools or copied from upstream are listed in `.prettierignore`.
+All linter recipes operate on `git ls-files`, so untracked files are skipped. Zsh files are validated by `zsh -n` rather than shellcheck, which does not support zsh. Prettier runs with its defaults; files written by tools or copied from upstream are listed in `.prettierignore`. Swift follows `.swift-format` (apply it with `swift format --in-place`); it has no recipe and is not checked in CI.
 
 ## Reproduction Tests
 
