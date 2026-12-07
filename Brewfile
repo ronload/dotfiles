@@ -40,6 +40,7 @@ brew "railway"
 brew "redis", restart_service: :changed
 brew "render"
 brew "ripgrep"
+brew "ruff"
 brew "shellcheck"
 brew "shfmt"
 brew "stylua"
