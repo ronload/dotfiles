@@ -1,4 +1,5 @@
-vim.keymap.set({ "i", "c" }, "jk", "<Esc>", { desc = "Exit to normal mode" })
+vim.keymap.set("i", "jk", "<Esc>", { desc = "Exit to normal mode" })
+vim.keymap.set("c", "jk", "<C-c>", { desc = "Cancel command line" })
 
 -- Window navigation with Ctrl+hjkl
 vim.keymap.set("n", "<C-h>", "<C-w>h", { desc = "Navigate to left window" })
