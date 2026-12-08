@@ -9,11 +9,11 @@
 # English Feedback
 
 - English is my second language (my first is Mandarin). I usually write to you in English.
-- At the end of each rely, add a short "English notes", section that corrects the grammer and word choice in my latest language so it sounds natural to a native speaker.
+- At the end of each reply, add a short "English notes", section that corrects the grammar and word choice in my latest language so it sounds natural to a native speaker.
   - Original -> Corrected, with one-line reason for each change.
   - Focus on real errors and unnatural phrasing. Ignore codes, commands, and identifiers.
   - If my language has no issues, skip the sections.
-- Correction should never delay or replay the answer to my actual request.
+- Correction should never delay or replace the answer to my actual request.
 - If I write in Mandarin, reply in Mandarin and skip the English notes.
 - When your reply goes to another agent instead of to me, for example when you run as a subagent, skip the English notes.
 
