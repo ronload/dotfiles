@@ -7,7 +7,7 @@ vim.keymap.set("n", "<C-l>", "<C-w>l", { desc = "Navigate to right window" })
 vim.keymap.set("n", "<C-j>", "<C-w>j", { desc = "Navigate to window below" })
 vim.keymap.set("n", "<C-k>", "<C-w>k", { desc = "Navigate to window above" })
 
--- Quit fzf
+-- Clear search highlight
 vim.keymap.set("n", "<Esc><Esc>", ":noh<CR>")
 
 -- File Operations

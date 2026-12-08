@@ -8,7 +8,7 @@ return {
     event = "VeryLazy",
     init = function()
         -- Embed the bridge once from tmux.conf instead of re-running `tmux set`
-        -- on every nvim launch (see tmux/appearance.conf).
+        -- on every nvim launch (see tmux/statusline.conf).
         vim.g.tpipeline_autoembed = 0
         -- Keep the bridge file on FocusLost so returning to a session/pane shows
         -- the statusline again without depending on a FocusGained event.
