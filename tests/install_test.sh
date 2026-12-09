@@ -18,8 +18,8 @@
 #     look absent and their post-link steps are skipped deterministically.
 #
 # Scope note: this checks ONLY the links install.sh declares. Configs that are
-# tracked but intentionally not wired up by install.sh (see "Known reproduction
-# gaps" in README.md) are out of scope by design.
+# tracked but intentionally not wired up by install.sh are out of scope by
+# design.
 
 set -uo pipefail
 

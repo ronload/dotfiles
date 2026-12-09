@@ -4,11 +4,6 @@
 .env
 .env.local
 
-# zed
-zed/conversations/
-zed/prompts/
-zed/**/*.mdb/
-
 # backup
 *.backup
 *.bak
