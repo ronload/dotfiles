@@ -39,10 +39,10 @@
     },
     "openai": {
       "models": {
-        "gpt-6.2-astra": {
+        "gpt-6.3-astra": {
           "limit": { "input": 300000 },
         },
-        "gpt-6.2-astra-fast": {
+        "gpt-6.3-astra-fast": {
           "limit": { "input": 300000 },
         },
         "gpt-6.2-sol": {
